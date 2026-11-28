@@ -8,11 +8,8 @@ public class Main {
     public static void main(String[] args) {
         LoadBalancer loadBalancer = new LoadBalancer();
 
-        Server serverOne = new Server("Server-1");
-        Server serverTwo = new Server("Server-2");
-
-        loadBalancer.addServer(serverOne);
-        loadBalancer.addServer(serverTwo);
+        loadBalancer.addServer(new Server("Server-1"));
+        loadBalancer.addServer(new Server("Server-2"));
 
         for (int i = 1; i <= 10; i++) {
             loadBalancer.distributeRequest("Request-" + i);
@@ -25,12 +22,11 @@ public class Main {
             }
         }
 
-        // Stop accepting new work and let each worker finish its queued requests.
+        // Stop accepting new work and wait for every worker, including removed servers.
         loadBalancer.shutdown();
 
         try {
-            serverOne.awaitTermination();
-            serverTwo.awaitTermination();
+            loadBalancer.awaitTermination();
             System.out.println("Simulation completed.");
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
